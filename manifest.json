@@ -1,0 +1,9 @@
+{
+  "name": "성격성격 Studio",
+  "short_name": "성격성격",
+  "description": "캐릭터 성격 · 관계도 · 스토리 설정 도구",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f2",
+  "theme_color": "#3d6b5e"
+}

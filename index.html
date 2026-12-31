@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#3d6b5e" />
+  <link rel="manifest" href="manifest.json" />
+  <title>성격성격 Studio — 캐릭터 · 스토리 설정 도구</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 상단 툴바 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="tool-btn mobile-only" id="btn-mobile-menu" title="메뉴 열기">☰</button>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">성격성격 Studio</span>
+        </div>
+        <div class="toolbar-divider"></div>
+        <button class="tool-btn" id="btn-new" title="새 프로젝트 시작">새로 만들기</button>
+        <button class="tool-btn" id="btn-load-json" title="JSON 파일 불러오기">불러오기</button>
+        <input type="file" id="file-json-input" accept=".json" hidden />
+        <button class="tool-btn" id="btn-save-json" title="JSON 파일로 저장">저장</button>
+        <button class="tool-btn" id="btn-export" title="PNG 또는 텍스트로 내보내기">내보내기</button>
+        <div class="toolbar-divider"></div>
+        <button class="tool-btn" id="btn-undo" title="되돌리기 (⌘Z)">되돌리기</button>
+        <button class="tool-btn" id="btn-redo" title="다시 하기 (⌘⇧Z)">다시 하기</button>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <input type="search" id="global-search" placeholder="문항 · 메모 · 캐릭터 검색..." />
+        </div>
+        <button class="tool-btn" id="btn-demo" title="예시 데이터 다시 불러오기">예시 채우기</button>
+        <button class="tool-btn" id="btn-theme" title="라이트 / 다크 전환">어둡게</button>
+      </div>
+    </header>
+
+    <!-- 메인 워크스페이스 -->
+    <div class="workspace">
+      <!-- 왼쪽 사이드바 -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="section-header">
+            <span>출연진</span>
+            <button class="icon-btn" id="btn-add-char" title="새 캐릭터 추가">+ 추가</button>
+          </div>
+          <div id="character-list" class="character-list"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-header"><span>작업 모드</span></div>
+          <nav class="mode-nav" id="mode-nav">
+            <button class="mode-btn active" data-mode="questions">문항 설정</button>
+            <button class="mode-btn" data-mode="mindmap">분석 · 마인드맵</button>
+            <button class="mode-btn" data-mode="timeline">분석 · 화수별 변화</button>
+            <button class="mode-btn" data-mode="relation">분석 · 관계도</button>
+            <button class="mode-btn" data-mode="balance">분석 · 출연진 균형</button>
+            <button class="mode-btn" data-mode="story">스토리 보드</button>
+            <button class="mode-btn" data-mode="templates">페어틀 스튜디오</button>
+          </nav>
+        </div>
+
+        <div class="sidebar-section" id="category-section">
+          <div class="section-header"><span>문항 분류</span></div>
+          <div id="category-list" class="category-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="save-indicator" id="save-indicator">브라우저 자동 저장됨</span>
+        </div>
+      </aside>
+
+      <!-- 중앙 메인 영역 -->
+      <main class="main-canvas" id="main-canvas"></main>
+
+      <!-- 오른쪽 인스펙터 (문항 모드 및 캐릭터 요약) -->
+      <aside class="inspector" id="inspector"></aside>
+    </div>
+
+    <!-- 모바일 드로어 배경 & 하단 탭 바 -->
+    <div class="mobile-backdrop hidden" id="mobile-backdrop"></div>
+    <nav class="mobile-tabbar mobile-only" id="mobile-tabbar">
+      <button class="m-tab active" data-mode="questions">문항</button>
+      <button class="m-tab" data-mode="mindmap">마인드맵</button>
+      <button class="m-tab" data-mode="timeline">변화</button>
+      <button class="m-tab" data-mode="relation">관계도</button>
+      <button class="m-tab" data-mode="balance">균형</button>
+      <button class="m-tab" data-mode="story">스토리</button>
+      <button class="m-tab" data-mode="templates">페어틀</button>
+    </nav>
+  </div>
+
+  <!-- 내보내기 모달 -->
+  <div class="modal-backdrop hidden" id="export-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>내보내기</h3>
+        <button class="icon-btn" id="btn-close-export">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">현재 작업 중인 캐릭터 설정이나 분석 화면을 저장하거나 복사할 수 있습니다.</p>
+        <div class="export-actions">
+          <button class="primary-btn" id="btn-export-png">현재 분석/보드 PNG로 저장</button>
+          <button class="secondary-btn" id="btn-copy-summary">현재 캐릭터 요약 텍스트 복사</button>
+          <button class="secondary-btn" id="btn-export-md">전체 프로젝트 Markdown(.md) 저장</button>
+        </div>
+        <pre class="export-preview" id="export-preview"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
